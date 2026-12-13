@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <title>Fibroid Treatment Turkey</title>
+  <path id="center-petal" fill="#1165cf" d="M28 2Q9 18 28 35Q47 18 28 2Z"/>
+  <path id="left-petal" fill="#41c1bf" d="M3 10Q21 13 25 36Q3 31 3 10"/>
+  <path id="right-petal" fill="#41c1bf" d="M53 10Q35 13 31 36Q53 31 53 10"/>
+  <path id="base" fill="#0b377a" d="M1 29Q25 33 28 54Q31 33 55 29Q47 46 36 45L28 55L20 45Q9 46 1 29"/>
+</svg>
