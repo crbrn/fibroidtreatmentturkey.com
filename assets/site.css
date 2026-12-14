@@ -203,7 +203,7 @@ iframe {width: 100%; height: 100%; display: block; border: 0}
   body:has(dialog[open]) .quick-contact {visibility: hidden}
   .quick-contact .btn {width: 100%; min-height: 50px; padding: 10px 6px; gap: 8px; font-size: clamp(14px, 4vw, 16px); font-weight: 600}
   .quick-contact .icon {width: 20px; height: 20px}
-  .quick-contact .whatsapp {background: #25d366; color: #111b21}
+  .quick-contact .whatsapp {background: #25d366; color: #fff}
   .quick-contact .whatsapp:hover {background: #20c45d}
 }
 
