@@ -191,7 +191,39 @@ iframe {width: 100%; height: 100%; display: block; border: 0}
   .types article {padding: 18px}
   .types p {font-size: 16px}
 }
+
+/* Shared mobile bar and desktop shortcuts */
 .quick-contact {display: none}
+.quick-contact .whatsapp {background: #25d366; color: #fff}
+.quick-contact .whatsapp:hover {background: #20c45d}
+body:has(dialog[open]) .quick-contact {visibility: hidden}
+
+@media screen and (width > 760px) {
+  :root {
+    --contact-size: clamp(44px, 3.65vw, 54px);
+    --contact-right: max(clamp(10px, 1.2vw, 24px), env(safe-area-inset-right));
+  }
+  /* Reserve a lane only where the normal page margin is too narrow. */
+  :is(main, footer) .wrap {
+    max-width: calc(100% - var(--pad) - var(--contact-size) - var(--contact-right) - 12px);
+    margin-left: max(var(--pad), (100% - 1260px) / 2);
+  }
+  .quick-contact {
+    position: fixed; right: var(--contact-right); top: 50%; transform: translateY(-50%);
+    z-index: 3; display: grid; gap: 12px;
+  }
+  .quick-contact .btn {
+    width: var(--contact-size); height: var(--contact-size); padding: 0; border-radius: 50%;
+    box-shadow: 0 3px 12px #071f4126, 0 0 0 2px #ffffffdb;
+  }
+  .quick-contact .btn span {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+  .quick-contact .whatsapp svg {width: 56%; height: 56%}
+  .quick-contact .icon {width: 46%; height: 46%}
+  body:has(header.open) .quick-contact {visibility: hidden}
+}
+@media screen and (760px < width <= 840px) {
+  .guide a {padding-inline: 10px; gap: 8px}
+}
 @media screen and (max-width: 760px) {
   html {scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom))}
   #cookie-banner[hidden] + .quick-contact {
@@ -200,11 +232,8 @@ iframe {width: 100%; height: 100%; display: block; border: 0}
     padding: 11px var(--pad) calc(11px + env(safe-area-inset-bottom));
     background: white; border-top: 1px solid var(--rule); box-shadow: 0 -6px 22px #071f4110;
   }
-  body:has(dialog[open]) .quick-contact {visibility: hidden}
   .quick-contact .btn {width: 100%; min-height: 50px; padding: 10px 6px; gap: 8px; font-size: clamp(14px, 4vw, 16px); font-weight: 600}
   .quick-contact .icon {width: 20px; height: 20px}
-  .quick-contact .whatsapp {background: #25d366; color: #fff}
-  .quick-contact .whatsapp:hover {background: #20c45d}
 }
 
 @media (max-width: 760px) {
