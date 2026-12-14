@@ -25,8 +25,8 @@ button {appearance: none; border: 0; background: none; font: inherit; color: inh
 img {display: block; max-width: 100%; height: auto}
 h1, h2, h3, p, ul, ol, figure {margin: 0}
 h1, h2, h3 {font-weight: 600; line-height: 1.1; text-wrap: balance}
-h1 {font-size: clamp(60px, 6.1vw, 92px); letter-spacing: -.053em; line-height: 1.035}
-h1 em {display: block; font-style: normal; color: var(--blue); white-space: nowrap}
+h1 {font-size: clamp(48px, 4.85vw, 70px); letter-spacing: -.053em; line-height: 1.035}
+h1 em {display: inline; font-style: normal; color: var(--blue); white-space: nowrap}
 h2 {font-size: clamp(38px, 3.55vw, 55px); letter-spacing: -.041em}
 h3 {font-size: clamp(21px, 1.75vw, 28px); letter-spacing: -.024em; line-height: 1.24}
 p, li {color: var(--body); text-wrap: pretty}
@@ -36,7 +36,7 @@ p {margin-top: 18px}
 .i-play {fill: currentColor; stroke-width: 1; width: 19px; height: 19px; margin-left: 2px}
 .wrap {width: min(1260px, 100% - 2 * var(--pad)); margin: auto}
 .block {padding-block: clamp(65px, 7.3vw, 112px)}
-.btn, .textlink, .actions, .tools, .watch, .brand, .bar, .languages, #navigation, .location, .kicker, .portrait figcaption, .guide a, .credits, .player-bar, .fallback, .bio li, address a, .note, .credits > a {display: flex; align-items: center}
+.btn, .textlink, .actions, .tools, .watch, .brand, .bar, .languages, #navigation, .kicker, .portrait figcaption, .guide a, .credits, .player-bar, .fallback, .bio li, address a, .note, .credits > a {display: flex; align-items: center}
 .btn, .textlink, .watch, .fallback {width: fit-content; font-weight: 550; gap: 11px; line-height: 1.32}
 .btn {justify-content: center; padding: 17px 25px; border-radius: 50px; color: white; background: var(--blue); font-size: 16px; transition: background .2s, transform .2s}
 .btn:hover {background: #0b4298; transform: translateY(-2px)}
@@ -61,14 +61,33 @@ header {background: white; position: sticky; top: 0; z-index: 5; box-shadow: 0 1
 /* Opening spread */
 .hero {position: relative; overflow: hidden; background: linear-gradient(111deg,#f4faff 2%,#eaf5ff 54%,#d5edff)}
 .hero::before {content: ""; position: absolute; width: 78%; aspect-ratio: 1; right: -27%; top: -48%; border-radius: 50%; background: radial-gradient(ellipse,#c7e7ff66 52%,transparent 53%), repeating-radial-gradient(ellipse,transparent 0 16px,#fff9 16.6px 17.3px,transparent 18px 24px); mask-image: linear-gradient(120deg, transparent 24%,#000 70%)}
-.lead {position: relative; display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 3%; padding-block: clamp(52px,5.25vw,84px)}
+.lead {position: relative; display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 3%; padding-block: clamp(42px,4.1vw,64px)}
 .copy {z-index: 1}
-.location, .kicker {gap: 9px; color: var(--blue); font-size: 14px; line-height: 1.4; text-transform: uppercase; letter-spacing: .105em; font-weight: 650; margin-bottom: 20px}
-.location .icon {height: 19px; width: 19px; stroke-width: 2}
+.kicker {gap: 9px; color: var(--blue); font-size: 14px; line-height: 1.4; text-transform: uppercase; letter-spacing: .105em; font-weight: 650; margin-bottom: 20px}
 .kicker::before {content: ""; width: 26px; height: 3px; background: #31aca7; border-radius: 5px}
-.copy p {hyphens: manual; max-width: 505px; font-size: clamp(18px,1.42vw,21px); line-height: 1.58; margin-top: 24px}
-:lang(de) h1 {font-size: clamp(52px,5vw,79px)}
-:lang(de) .copy p {max-width: 555px}
+.copy p {hyphens: manual; max-width: 590px; font-size: clamp(17px,1.36vw,20px); line-height: 1.5; margin-top: 20px}
+.copy .authorisation {font-size: clamp(15px,1.14vw,17px); line-height: 1.45; margin-top: 14px; max-width: 54ch}
+.copy .actions {margin-top: 24px}
+.credentials {display: flex; gap: 14px; margin-top: 16px}
+.credentials a {
+  display: grid; place-items: center; position: relative; cursor: zoom-in;
+  width: clamp(132px,11.6vw,170px); max-width: 47%; aspect-ratio: 1.74;
+  background: white; border-radius: 12px; border: 1px solid var(--rule);
+  box-shadow: 0 3px 10px #071f4109; transition: border-color .2s, box-shadow .2s;
+}
+.credentials img {position: absolute; width: 88%; height: 88%; object-fit: contain}
+.credentials a:last-child img {width: 82%; height: 78%}
+.credentials .icon {position: absolute; bottom: 5px; right: 5px; width: 15px; height: 15px; color: #496383}
+.credentials a:is(:hover,:focus-visible) {border-color: var(--blue); box-shadow: 0 4px 18px #174e891c}
+.credentials a:is(:hover,:focus-visible) .icon {color: var(--blue)}
+.image-viewer {width: fit-content; max-width: 90vw; max-height: 90vh; max-height: 90dvh; border-radius: 0; background: transparent}
+.image-viewer::backdrop {background: #03152cd9}
+.image-viewer .close-form {margin: 6px 6px 10px auto; background: white}
+.image-viewer img {
+  width: auto; height: auto; max-width: min(90vw,827px); max-height: calc(90vh - 60px);
+  max-height: calc(90dvh - 60px); border-radius: 10px; background: white;
+}
+.image-viewer img[src$=".svg"] {width: min(90vw,480px,110dvh); padding: 4%; object-fit: contain}
 .watch {font-size: 16px}
 .watch b, .watch i {font: inherit}
 .watch span, .medallion, .poster span {display: grid; place-items: center; flex: none; border-radius: 50%; background: white; color: var(--blue)}
@@ -78,8 +97,10 @@ header {background: white; position: sticky; top: 0; z-index: 5; box-shadow: 0 1
 .photo img {transform: scale(1.06); transform-origin: 50% 25%; width: 100%; height: 100%; object-fit: cover; object-position: center top}
 .portrait::before {content: ""; position: absolute; inset: -3% -3.5% 3% 3.5%; border: 2px solid #fff; border-radius: 50% 50% 7% 7% / 44% 44% 6% 6%}
 .portrait figcaption {position: absolute; bottom: 7%; left: -12%; gap: 14px; background: white; border-radius: 18px; padding: 16px 23px 16px 16px; box-shadow: 0 14px 42px #0c356624; line-height: 1.38}
-.medallion {width: 49px; height: 49px; background: #e7f3ff}
-.medallion .icon {width: 27px; height: 27px}
+.medallion {
+  width: 49px; height: 49px;
+  background: var(--blue) url("maternity.png") 44% 49.7% / 194% auto no-repeat;
+}
 .portrait strong {font-size: 18px; letter-spacing: -.015em; font-weight: 650}
 .portrait small {display: block; font-size: 14px; color: var(--body); margin-top: 3px}
 .guide {display: grid; grid-template-columns: repeat(4,1fr); padding-block: 32px; border-bottom: 1px solid var(--rule)}
@@ -177,9 +198,9 @@ iframe {width: 100%; height: 100%; display: block; border: 0}
   #navigation a {border-top: 1px solid var(--rule); font-size: 17px}
   header.open {max-height: 100dvh; overflow-y: auto}
   .bar > .brand {margin-block: 14px}
-  .hero h1 {font-size: 6.45vw}
-  :lang(de) .hero h1 {font-size: 5.2vw}
-  .copy p {font-size: 17px; margin-top: 17px}
+  .hero h1 {font-size: 5.05vw}
+  .copy p {font-size: 16px; margin-top: 16px}
+  .copy .authorisation {font-size: 14px; margin-top: 12px}
   .watch, .actions .btn {font-size: 14px; gap: 8px}
   .watch span {width: 38px; height: 38px}
   .actions {gap: 14px; margin-top: 24px}
@@ -247,11 +268,14 @@ body:has(dialog[open]) .quick-contact {visibility: hidden}
   .tools {gap: 8px}
   .tools .btn {display: none}
   .mobile-contact {display: block; color: var(--blue)}
-  .lead {display: flex; flex-direction: column; gap: 39px; padding-block: 44px 40px}
+  .lead {display: flex; flex-direction: column; gap: 34px; padding-block: 32px 40px}
   .copy {text-align: center; width: 100%}
-  .location, .copy .actions {justify-content: center}
-  .location, .kicker {font-size: 12px; margin-bottom: 15px}
-  h1 em {display: inline}
+  .copy .actions, .credentials {justify-content: center}
+  .copy .actions {margin-top: 20px}
+  .credentials {gap: 12px; margin-top: 14px}
+  .credentials a {width: clamp(122px,34vw,150px); border-radius: 10px}
+  .copy .authorisation {max-width: 46ch}
+  .kicker {font-size: 12px; margin-bottom: 15px}
   .hero h1 {font-size: clamp(41px,10.7vw,68px)}
   :lang(de) .hero h1 {font-size: clamp(33px,9.4vw,58px)}
   .copy p {margin-inline: auto; max-width: 480px; text-wrap: balance; font-size: 16px}
@@ -260,7 +284,6 @@ body:has(dialog[open]) .quick-contact {visibility: hidden}
   .photo {aspect-ratio: 1}
   .portrait figcaption {left: 50%; bottom: -14px; transform: translateX(-50%); width: max-content; max-width: 113%; gap: 10px; padding: 11px 14px; border-radius: 13px}
   .medallion {height: 40px; width: 40px}
-  .medallion .icon {height: 23px}
   .guide {grid-template-columns: 1fr 1fr; padding-block: 14px; gap: 0}
   .guide a {padding: 13px 8px; gap: 9px; border: 0; font-size: 14px}
   .guide a:nth-child(odd) {padding-left: 0}
@@ -286,7 +309,7 @@ body:has(dialog[open]) .quick-contact {visibility: hidden}
   address a {font-size: 16px}
   .columns {margin-top: 30px; padding-top: 24px}
 }
-@media (max-width: 470px) {
+@media (max-width: 470px), (760px < width <= 860px) {
   .watch i {display: none}
   .watch b::first-letter {text-transform: uppercase}
 }
@@ -301,6 +324,19 @@ body:has(dialog[open]) .quick-contact {visibility: hidden}
   .actions .btn, .watch {min-height: 44px}
   .hero h1 {font-size: 10.5vw}
   :lang(de) .hero h1 {font-size: 9.3vw}
+}
+@media (max-width: 355px) {
+  .copy .btn .icon {display: none}
+  .copy .actions .btn {padding-inline: 12px}
+  .copy .watch span {width: 34px; height: 34px}
+}
+@media (max-width: 470px) and (max-height: 630px) {
+  .lead {padding-top: 20px}
+  .copy p {font-size: 15px; margin-top: 12px; line-height: 1.4}
+  .copy .authorisation {font-size: 14px; margin-top: 9px; line-height: 1.35}
+  .credentials {margin-top: 10px}
+  .copy .actions {margin-top: 14px}
+  .copy .actions .btn {padding-block: 10px}
 }
 @media (prefers-reduced-motion: reduce) {
   html {scroll-behavior: auto}

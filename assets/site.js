@@ -38,6 +38,24 @@ function syncLanguageLinks() {
 syncLanguageLinks();
 window.addEventListener('hashchange', syncLanguageLinks);
 
+const viewer = document.querySelector('.image-viewer');
+if (viewer?.showModal) {
+  for (const link of document.querySelectorAll('.credentials a')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const image = link.querySelector('img').cloneNode();
+      viewer.setAttribute('aria-label', image.alt);
+      viewer.append(image);
+      viewer.showModal();
+    });
+  }
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer || event.target.closest('button')) viewer.close();
+  });
+  viewer.addEventListener('close', () => viewer.querySelector('img')?.remove());
+}
+
 const modal = document.querySelector('dialog[aria-labelledby="film-title"]');
 const screenArea = modal.querySelector('.screen');
 const title = modal.querySelector('strong');

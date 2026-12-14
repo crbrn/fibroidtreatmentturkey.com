@@ -162,6 +162,9 @@
     <path d="M8 15a6 6 0 0 0 12 0v-3" />
     <circle cx="20" cy="10" r="2" />
   </symbol>
+  <symbol id="icon-enlarge" viewBox="0 0 24 24">
+    <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/>
+  </symbol>
   <symbol id="icon-x" viewBox="0 0 24 24">
     <path d="M18 6 6 18" />
     <path d="m6 6 12 12" />
@@ -193,9 +196,19 @@
     <section class="hero">
       <div class="wrap lead">
         <div class="copy">
-          <div class="location"><svg class="icon i-map-pin" aria-hidden="true"><use href="#icon-map-pin"/></svg> Antalya, Türkiye</div>
           <h1>Uterine fibroid<br>treatment <em>in Turkey</em></h1>
-          <p>Explore your options with Prof. Dr. Selahattin Kumru, from managing heavy bleeding to removing fibroids while preserving the uterus.</p>
+          <p>Experiencing abnormal bleeding, pelvic pain or infertility related to uterine fibroids? Contact Prof. Dr. Selahattin Kumru to discuss your diagnosis and treatment options.</p>
+          <p class="authorisation"><em>Authorised for International Health Tourism by the Ministry of Health of the Republic of Türkiye.</em></p>
+          <div class="credentials">
+            <a href="./assets/health-tourism-certificate.jpeg" aria-label="Enlarge – International Health Tourism Authorisation Certificate" aria-haspopup="dialog">
+              <img src="./assets/health-tourism-certificate.jpeg" width="827" height="607" alt="International Health Tourism Authorisation Certificate">
+              <svg class="icon" aria-hidden="true"><use href="#icon-enlarge"/></svg>
+            </a>
+            <a href="./assets/heart-of-health.svg" aria-label="Enlarge – HealthTürkiye, Heart of Health" aria-haspopup="dialog">
+              <img src="./assets/heart-of-health.svg" width="1920" height="1080" alt="HealthTürkiye – Heart of Health">
+              <svg class="icon" aria-hidden="true"><use href="#icon-enlarge"/></svg>
+            </a>
+          </div>
           <div class="actions">
             <a class="btn" href="#contact" data-consultation aria-haspopup="dialog">Request a consultation <svg class="icon i-arrow-up-right" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
             <a class="watch" href="https://www.youtube.com/watch?v=hVVK911TIsA" data-video="hVVK911TIsA" aria-label="Watch the introduction in Turkish"><span><svg class="icon i-play" aria-hidden="true"><use href="#icon-play"/></svg></span><b><i>Watch </i>video (TR)</b></a>
@@ -203,7 +216,7 @@
         </div>
         <figure class="portrait">
           <div class="photo"><img src="./assets/kumru-1080.webp" srcset="./assets/kumru-600.webp 600w, ./assets/kumru-1080.webp 1080w" sizes="(max-width: 760px) 88vw, 40vw" fetchpriority="high" width="1080" height="1296" alt="Prof. Dr. Selahattin Kumru"></div>
-          <figcaption><span class="medallion"><svg class="icon i-stethoscope" aria-hidden="true"><use href="#icon-stethoscope"/></svg></span><div><strong>Prof. Dr. Selahattin Kumru</strong><small>Obstetrician &amp; Gynaecologist<br>Perinatologist</small></div></figcaption>
+          <figcaption><span class="medallion" aria-hidden="true"></span><div><strong>Prof. Dr. Selahattin Kumru</strong><small>Obstetrician &amp; Gynaecologist<br>Perinatologist</small></div></figcaption>
         </figure>
       </div>
     </section>
@@ -334,7 +347,7 @@
     <section class="wrap block pair doctor" id="doctor">
       <img class="scene" loading="lazy" width="1080" height="1212" src="./assets/consultation-1080.webp" srcset="./assets/consultation-600.webp 600w, ./assets/consultation-1080.webp 1080w" sizes="(max-width:760px) 90vw, 40vw" alt="Prof. Kumru at his desk in Antalya">
       <div>
-        <span class="kicker">Your doctor in Antalya</span>
+        <span class="kicker">Meet Doctor Kumru</span>
         <h2>Prof. Dr. Selahattin Kumru</h2>
         <p>Prof. Kumru specialises in obstetrics, gynaecology and perinatology. His training spans both gynaecological surgery and the care of high-risk pregnancies, two areas that can overlap when fibroids affect pregnancy plans.</p>
         <ul class="bio">
@@ -451,6 +464,10 @@
     </a>
     <a class="btn" href="tel:+905528278080" title="Call clinic · +90 552 827 80 80"><svg class="icon" aria-hidden="true"><use href="#icon-phone"/></svg> <span>Call clinic</span></a>
   </nav>
+
+  <dialog class="image-viewer" aria-label="Health tourism">
+    <button type="button" class="close-form" aria-label="Close image" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></button>
+  </dialog>
 
   <dialog class="notice" id="cookie-settings" aria-labelledby="settings-title">
     <div class="form-heading">

@@ -162,6 +162,9 @@
     <path d="M8 15a6 6 0 0 0 12 0v-3" />
     <circle cx="20" cy="10" r="2" />
   </symbol>
+  <symbol id="icon-enlarge" viewBox="0 0 24 24">
+    <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/>
+  </symbol>
   <symbol id="icon-x" viewBox="0 0 24 24">
     <path d="M18 6 6 18" />
     <path d="m6 6 12 12" />
@@ -193,9 +196,19 @@
     <section class="hero">
       <div class="wrap lead">
         <div class="copy">
-          <div class="location"><svg class="icon i-map-pin" aria-hidden="true"><use href="#icon-map-pin"/></svg> Antalya, Türkei</div>
           <h1>Myom&shy;behandlung <em>in der Türkei</em></h1>
-          <p>Besprechen Sie mit Prof. Dr. Selahattin Kumru, wie sich starke Blutungen lindern lassen und wann Myome unter Erhalt der Gebärmutter entfernt werden können.</p>
+          <p>Haben Sie ungewöhnliche Blutungen, Unterleibsschmerzen oder einen unerfüllten Kinderwunsch im Zusammenhang mit Myomen? Besprechen Sie Ihre Diagnose und Behandlungsmöglichkeiten mit Prof. Dr. Selahattin Kumru.</p>
+          <p class="authorisation"><em>Vom Gesundheitsministerium der Republik Türkiye für den internationalen Gesundheitstourismus zugelassen.</em></p>
+          <div class="credentials">
+            <a href="../assets/health-tourism-certificate.jpeg" aria-label="Vergrößern – Zulassung für den internationalen Gesundheitstourismus" aria-haspopup="dialog">
+              <img src="../assets/health-tourism-certificate.jpeg" width="827" height="607" alt="Zulassung für den internationalen Gesundheitstourismus">
+              <svg class="icon" aria-hidden="true"><use href="#icon-enlarge"/></svg>
+            </a>
+            <a href="../assets/heart-of-health.svg" aria-label="Vergrößern – HealthTürkiye, Heart of Health" aria-haspopup="dialog">
+              <img src="../assets/heart-of-health.svg" width="1920" height="1080" alt="HealthTürkiye – Heart of Health">
+              <svg class="icon" aria-hidden="true"><use href="#icon-enlarge"/></svg>
+            </a>
+          </div>
           <div class="actions">
             <a class="btn" href="#contact" data-consultation aria-haspopup="dialog">Beratung anfragen <svg class="icon i-arrow-up-right" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
             <a class="watch" href="https://www.youtube.com/watch?v=hVVK911TIsA" data-video="hVVK911TIsA" aria-label="Einführung auf Türkisch ansehen"><span><svg class="icon i-play" aria-hidden="true"><use href="#icon-play"/></svg></span><b>Video<i> ansehen</i> (TR)</b></a>
@@ -203,7 +216,7 @@
         </div>
         <figure class="portrait">
           <div class="photo"><img src="../assets/kumru-1080.webp" srcset="../assets/kumru-600.webp 600w, ../assets/kumru-1080.webp 1080w" sizes="(max-width: 760px) 88vw, 40vw" fetchpriority="high" width="1080" height="1296" alt="Prof. Dr. Selahattin Kumru"></div>
-          <figcaption><span class="medallion"><svg class="icon i-stethoscope" aria-hidden="true"><use href="#icon-stethoscope"/></svg></span><div><strong>Prof. Dr. Selahattin Kumru</strong><small>Gynäkologe &amp; Geburtshelfer<br>Perinatalmediziner</small></div></figcaption>
+          <figcaption><span class="medallion" aria-hidden="true"></span><div><strong>Prof. Dr. Selahattin Kumru</strong><small>Gynäkologe &amp; Geburtshelfer<br>Perinatalmediziner</small></div></figcaption>
         </figure>
       </div>
     </section>
@@ -334,7 +347,7 @@
     <section class="wrap block pair doctor" id="doctor">
       <img class="scene" loading="lazy" width="1080" height="1212" src="../assets/consultation-1080.webp" srcset="../assets/consultation-600.webp 600w, ../assets/consultation-1080.webp 1080w" sizes="(max-width:760px) 90vw, 40vw" alt="Prof. Kumru in seiner Praxis in Antalya">
       <div>
-        <span class="kicker">Ihr Arzt in Antalya</span>
+        <span class="kicker">Lernen Sie Dr. Kumru kennen</span>
         <h2>Prof. Dr. Selahattin Kumru</h2>
         <p>Prof. Kumru ist Facharzt für Gynäkologie und Geburtshilfe mit dem Schwerpunkt Perinatalmedizin. Seine Ausbildung umfasst sowohl die gynäkologische Chirurgie als auch die Betreuung von Risikoschwangerschaften. Beide Bereiche können bei Myomen und Kinderwunsch eine Rolle spielen.</p>
         <ul class="bio">
@@ -451,6 +464,10 @@
     </a>
     <a class="btn" href="tel:+905528278080" title="Anrufen · +90 552 827 80 80"><svg class="icon" aria-hidden="true"><use href="#icon-phone"/></svg> <span>Anrufen</span></a>
   </nav>
+
+  <dialog class="image-viewer" aria-label="Gesundheitstourismus">
+    <button type="button" class="close-form" aria-label="Bild schließen" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-x"/></svg></button>
+  </dialog>
 
   <dialog class="notice" id="cookie-settings" aria-labelledby="settings-title">
     <div class="form-heading">
