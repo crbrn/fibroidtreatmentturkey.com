@@ -19,3 +19,16 @@ Vercel serves the HTML directly and runs `api/forms.js` as a server function. Co
 | `FORM_TO_EMAIL` | Clinic recipient addresses |
 
 Keep values out of the repository. Authorize the production domain in reCAPTCHA. The form returns an unavailable status if the configuration is incomplete.
+
+## Optional reCAPTCHA Enterprise verification
+
+The existing v3 deployment uses SiteVerify. To switch to [CreateAssessment](https://docs.cloud.google.com/recaptcha/docs/using-features#migrate-backend), enable the reCAPTCHA Enterprise API for the project that owns the score-based site key. Set both variables in Vercel and redeploy.
+
+- `RECAPTCHA_PROJECT_ID` is the Google Cloud project ID.
+- `RECAPTCHA_API_KEY` is a server-side Secret restricted to the reCAPTCHA Enterprise API.
+
+The browser and server select Enterprise together. Incomplete Enterprise configuration stops submission. An unsuccessful assessment never retries via SiteVerify. The v3 secret is only needed for SiteVerify. The form accepts reCAPTCHA results for the apex domain, www and fibroidtreatmentturkeycom.vercel.app.
+
+## Analytics and sharing
+
+The shared script loads GTM-PJFNLN3R only after the visitor allows analytics. Video consent is separate. Do not collect form contents through Tag Manager. Social previews use the public Vercel image URL so the image remains accessible while custom DNS is pending.

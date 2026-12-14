@@ -20,18 +20,51 @@ function readForm(body) {
   return data;
 }
 
-async function verify(token) {
-  const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-    method: 'POST',
-    body: new URLSearchParams({ secret: process.env.RECAPTCHA_SECRET_KEY, response: token }),
-    signal: AbortSignal.timeout(6000)
-  });
-  if (!response.ok) return false;
-  const result = await response.json();
-  return result.success === true && result.action === 'appointment_submit'
-    && typeof result.score === 'number' && result.score >= 0.5
-    && [SITE, 'www.' + SITE].includes(result.hostname);
+const ACTION = 'appointment_submit';
+const ALLOWED_HOSTS = new Set([SITE, 'www.' + SITE, 'fibroidtreatmentturkeycom.vercel.app']);
+
+async function verify(token, enterprise) {
+  const signal = AbortSignal.timeout(6000);
+  let valid, action, hostname, score;
+  if (enterprise) {
+    const project = encodeURIComponent(process.env.RECAPTCHA_PROJECT_ID.trim());
+    const response = await fetch('https://recaptchaenterprise.googleapis.com/v1/projects/' + project + '/assessments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': process.env.RECAPTCHA_API_KEY.trim()
+      },
+      body: JSON.stringify({ event: {
+        token, siteKey: process.env.RECAPTCHA_SITE_KEY.trim(), expectedAction: ACTION
+      } }),
+      signal
+    });
+    if (!response.ok) throw new Error('Assessment unavailable');
+    const result = await response.json();
+    ({ valid, action, hostname } = result.tokenProperties || {});
+    score = result.riskAnalysis?.score;
+  } else {
+    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret: process.env.RECAPTCHA_SECRET_KEY.trim(), response: token }),
+      signal
+    });
+    if (!response.ok) throw new Error('SiteVerify unavailable');
+    const result = await response.json();
+    if (result['error-codes']?.some(code => ['invalid-input-secret', 'missing-input-secret'].includes(code))) {
+      throw new Error('Verification configuration');
+    }
+    ({ success: valid, action, hostname, score } = result);
+  }
+
+  // Log only a category, never tokens, form fields or provider responses.
+  if (valid !== true) return 'token';
+  if (action !== ACTION) return 'action';
+  if (!ALLOWED_HOSTS.has(hostname)) return 'hostname';
+  if (!Number.isFinite(score) || score < 0.5 || score > 1) return 'score';
+  return null;
 }
+
 
 function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -85,12 +118,20 @@ module.exports = async function forms(req, res) {
   }
   const { RECAPTCHA_SITE_KEY, RECAPTCHA_SECRET_KEY, GOOGLE_APPS_SCRIPT_URL,
     GOOGLE_APPS_SCRIPT_SHARED_SECRET, FORM_TO_EMAIL } = process.env;
-  if (![RECAPTCHA_SITE_KEY, RECAPTCHA_SECRET_KEY, GOOGLE_APPS_SCRIPT_SHARED_SECRET, FORM_TO_EMAIL]
+  // Choose one verifier per deployment. Never retry a rejected assessment via SiteVerify.
+  const enterprise = Boolean(process.env.RECAPTCHA_PROJECT_ID || process.env.RECAPTCHA_API_KEY);
+  const credentials = enterprise
+    ? [process.env.RECAPTCHA_PROJECT_ID, process.env.RECAPTCHA_API_KEY]
+    : [RECAPTCHA_SECRET_KEY];
+  if (![RECAPTCHA_SITE_KEY, ...credentials, GOOGLE_APPS_SCRIPT_SHARED_SECRET, FORM_TO_EMAIL]
       .every(value => value?.trim())
     || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(GOOGLE_APPS_SCRIPT_URL)) {
     return fail(503, 'unavailable');
   }
-  if (req.method === 'GET') return res.status(200).json({ siteKey: RECAPTCHA_SITE_KEY });
+  if (req.method === 'GET') {
+    const siteKey = RECAPTCHA_SITE_KEY.trim();
+    return res.status(200).json(enterprise ? { siteKey, enterprise } : { siteKey });
+  }
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return fail(415, 'invalid');
 
   let data;
@@ -102,9 +143,14 @@ module.exports = async function forms(req, res) {
   }
   if (!data) return fail(400, 'invalid');
   try {
-    if (!await verify(data.recaptchaToken)) return fail(403, 'verification');
+    const rejection = await verify(data.recaptchaToken, enterprise);
+    if (rejection) {
+      console.warn('reCAPTCHA rejected:', rejection);
+      return fail(403, 'verification');
+    }
   } catch {
-    return fail(503, 'verification');
+    console.warn('reCAPTCHA service or configuration unavailable');
+    return fail(503, 'unavailable');
   }
   try {
     if (await sendMail(data)) return res.status(200).json({ ok: true });

@@ -59,6 +59,53 @@ const choiceLifetime = 15 * 24 * 60 * 60 * 1000;
 let temporaryChoice;
 let expiryTimer;
 
+const analyticsSwitch = document.getElementById('allow-analytics');
+const isLoopback = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const preview = localFile || isLoopback;
+let analyticsEnabled = false;
+let tagLoaded = false;
+
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('consent', 'default', {
+  analytics_storage: 'denied',
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied'
+});
+
+function syncAnalytics(allowed) {
+  if (preview || allowed === analyticsEnabled) return;
+  analyticsEnabled = allowed;
+  gtag('consent', 'update', { analytics_storage: allowed ? 'granted' : 'denied' });
+  if (!allowed) {
+    const domains = ['', location.hostname];
+    if (location.hostname === 'www.fibroidtreatmentturkey.com') domains.push('fibroidtreatmentturkey.com');
+    for (const cookie of document.cookie.split(';')) {
+      const name = cookie.trim().split('=')[0];
+      if (!/^(_ga(_[A-Za-z0-9]+)?|_gid|_gat(_[A-Za-z0-9_-]+)?)$/.test(name)) continue;
+      for (const domain of domains) {
+        document.cookie = name + '=; Max-Age=0; Path=/' + (domain ? '; Domain=' + domain : '');
+      }
+    }
+    return;
+  }
+  if (tagLoaded) return;
+  tagLoaded = true;
+  gtag('js', new Date());
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PJFNLN3R';
+  document.head.append(tag);
+}
+
+function reflectChoice() {
+  const choice = readChoice();
+  videoSwitch.checked = choice?.videos === true;
+  analyticsSwitch.checked = choice?.analytics === true;
+}
+
 function readChoice() {
   let choice = temporaryChoice;
   if (!choice) {
@@ -78,6 +125,7 @@ function readChoice() {
 
 function refreshChoice() {
   const choice = readChoice();
+  syncAnalytics(choice?.analytics === true);
   banner.hidden = Boolean(choice);
   clearTimeout(expiryTimer);
   if (choice) expiryTimer = setTimeout(refreshChoice, choice.time + choiceLifetime - Date.now() + 1);
@@ -87,8 +135,8 @@ function refreshChoice() {
   }
 }
 
-function saveChoice(videos) {
-  const choice = { videos, time: Date.now() };
+function saveChoice(videos, analytics) {
+  const choice = { videos, analytics, time: Date.now() };
   try {
     localStorage.setItem(choiceKey, JSON.stringify(choice));
     temporaryChoice = null;
@@ -103,14 +151,14 @@ window.addEventListener('storage', event => {
   if (event.key !== choiceKey && event.key !== null) return;
   temporaryChoice = null;
   refreshChoice();
-  if (settings.open) videoSwitch.checked = Boolean(readChoice()?.videos);
+  if (settings.open) reflectChoice();
 });
 window.addEventListener('pageshow', refreshChoice);
 refreshChoice();
 
 function openNotice(dialog) {
   if (dialog === policy) policy.querySelector('[data-settings]').hidden = settings.open;
-  if (dialog === settings) videoSwitch.checked = Boolean(readChoice()?.videos);
+  if (dialog === settings) reflectChoice();
   dialog.showModal();
   dialog.querySelector('.notice-body').scrollTop = 0;
 }
@@ -140,7 +188,8 @@ for (const button of document.querySelectorAll('[data-choice]')) {
   button.addEventListener('click', () => {
     const action = button.dataset.choice;
     const allow = action === 'yes' || (action === 'save' && videoSwitch.checked);
-    saveChoice(allow);
+    const analytics = action === 'yes' || (action === 'save' && analyticsSwitch.checked);
+    saveChoice(allow, analytics);
     if (settings.open) settings.close();
     if (permission.open && !policy.open) {
       permission.close();
@@ -238,9 +287,7 @@ const messages = locale === 'de' ? {
 };
 
 const sendLabel = submitLabel.textContent;
-const isLoopback = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const endpoint = '/api/forms/';
-const preview = localFile || isLoopback;
 let sending = false;
 let captchaLoader;
 
@@ -275,18 +322,21 @@ function validateAppointment() {
   return true;
 }
 
-function loadCaptcha(key) {
+function loadCaptcha(key, enterprise) {
   if (!captchaLoader) {
+    const script = document.createElement('script');
     captchaLoader = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(key) + '&hl=' + locale;
+      const client = enterprise ? 'enterprise.js' : 'api.js';
+      script.src = 'https://www.google.com/recaptcha/' + client + '?render=' + encodeURIComponent(key) + '&hl=' + locale;
       script.addEventListener('load', () => {
-        if (!window.grecaptcha?.ready) return reject(new Error('captcha'));
-        window.grecaptcha.ready(resolve);
+        const api = enterprise ? window.grecaptcha?.enterprise : window.grecaptcha;
+        if (!api?.ready) return reject(new Error('captcha'));
+        api.ready(() => resolve(api));
       });
       script.addEventListener('error', reject);
       document.head.append(script);
     }).catch(error => {
+      script.remove();
       captchaLoader = null;
       throw error;
     });
@@ -294,14 +344,14 @@ function loadCaptcha(key) {
   return captchaLoader;
 }
 
-async function verifyRequest(key) {
+async function verifyRequest(key, enterprise) {
   let timeout;
   const deadline = new Promise((_, reject) => {
     timeout = setTimeout(() => reject(new Error('timeout')), 15000);
   });
   try {
     return await Promise.race([
-      loadCaptcha(key).then(() => window.grecaptcha.execute(key, { action: 'appointment_submit' })),
+      loadCaptcha(key, enterprise).then(api => api.execute(key, { action: 'appointment_submit' })),
       deadline
     ]);
   } finally {
@@ -363,10 +413,10 @@ appointment.addEventListener('submit', async event => {
   try {
     const config = await fetch(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!config.ok) throw new Error('configuration');
-    const { siteKey } = await config.json();
+    const { siteKey, enterprise } = await config.json();
     if (!siteKey) throw new Error('configuration');
     failure = messages.verification;
-    payload.recaptchaToken = await verifyRequest(siteKey);
+    payload.recaptchaToken = await verifyRequest(siteKey, enterprise);
     if (!payload.recaptchaToken) throw new Error('verification');
     failure = messages.uncertain;
     const response = await fetch(endpoint, {
