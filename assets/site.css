@@ -219,7 +219,8 @@ iframe {width: 100%; height: 100%; display: block; border: 0}
 .quick-contact .whatsapp:hover {background: #20c45d}
 body:has(dialog[open]) .quick-contact {visibility: hidden}
 
-@media screen and (width > 760px) {
+@media screen and (width > 760px),
+       screen and (width >= 620px) and (height <= 520px) and (pointer: fine) {
   :root {
     --contact-size: clamp(44px, 3.65vw, 54px);
     --contact-right: max(clamp(10px, 1.2vw, 24px), env(safe-area-inset-right));
@@ -245,7 +246,8 @@ body:has(dialog[open]) .quick-contact {visibility: hidden}
 @media screen and (760px < width <= 840px) {
   .guide a {padding-inline: 10px; gap: 8px}
 }
-@media screen and (max-width: 760px) {
+@media screen and (max-width: 760px)
+       and ((width < 620px) or (height > 520px) or (not (pointer: fine))) {
   html {scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom))}
   #cookie-banner[hidden] + .quick-contact {
     position: sticky; bottom: 0; z-index: 3;
@@ -461,12 +463,26 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
 @media (max-height: 520px) {#cookie-banner {position: static}}
 @media (forced-colors: active) {.cookie-choice input {appearance: auto} .cookie-choice input::before {display: none}}
 
-/* On short windows, fit the two columns below the header. Keep the
-   original sizes as upper limits and let enlarged text flow normally. */
-@media screen and (width > 760px) and (height < 910px) {
+/* Fill the first viewport. A sticky notice reduces the space for the
+   content, but the hero background still extends to the bottom edge. */
+@media screen {
   .hero {
     --header: 88px;
-    --room: calc(100svh - var(--header) - var(--notice, 0px));
+    --hero-height: calc(100dvh - var(--header));
+    --room: calc(var(--hero-height) - var(--notice, 0px));
+    min-height: var(--hero-height);
+  }
+}
+@media screen and (width <= 760px) {
+  .hero {--header: 68px}
+}
+@media screen and (width > 760px) {
+  .hero .lead {min-height: var(--room)}
+}
+
+/* Scale down only where the original two columns need less height. */
+@media screen and (width > 760px) and (height < 910px) {
+  .hero {
     --gutter: clamp(10px, (var(--room) - 420px) / 4, clamp(42px, 4.1vw, 64px));
     --frame: max(238px, var(--room) - 2 * var(--gutter));
     --space: clamp(7px, var(--frame) * .1 - 32.5px, 20px);
@@ -525,4 +541,121 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   body:has(#cookie-banner:not([hidden])) .hero .credentials {grid-area: 1 / 2; margin-top: 0; gap: 8px}
   body:has(#cookie-banner:not([hidden])) .hero .credentials a {width: 76px}
   body:has(#cookie-banner:not([hidden])) .hero .copy :is(p, .actions) {grid-column: 1 / -1}
+}
+
+/* On phones give the copy its natural height, then use the remaining
+   space for the portrait. Keep a readable minimum at high text zoom. */
+@media screen and (width <= 760px) and ((width < 620px) or (height > 520px)) {
+  .hero {--notice: calc(73px + env(safe-area-inset-bottom))}
+  .hero .lead {
+    display: grid; grid-template-columns: 100%; grid-template-rows: auto minmax(160px, 1fr);
+    height: var(--room); min-height: min-content;
+    padding-block: clamp(12px, 1.8dvh, 32px) 30px; gap: clamp(14px, 2dvh, 34px);
+  }
+  .hero .portrait {
+    justify-self: center; height: 100%; min-width: 0; width: auto;
+    aspect-ratio: 1; max-height: min(78vw, 390px);
+  }
+  .hero .photo {position: absolute; inset: 0}
+  .hero .portrait figcaption {max-width: calc(100vw - 2 * var(--pad))}
+}
+@media screen and (width <= 760px) and (height > 520px) {
+  body:has(#cookie-banner:not([hidden])) .hero {--notice: calc(184px + env(safe-area-inset-bottom))}
+}
+@media screen and (width <= 760px) and (520px < height <= 875px), screen and (width < 620px) and (height <= 520px) {
+  .hero .copy h1 {font-size: clamp(30px, 5dvh, min(9.5vw, 42px))}
+  .hero .copy p {font-size: 15px; margin-top: 9px; line-height: 1.35; text-wrap: pretty}
+  .hero .copy .authorisation {font-size: 14px}
+  .hero .credentials, .hero .copy .actions {margin-top: 10px}
+  .hero .credentials a {width: min(30vw, 14dvh)}
+}
+@media screen and (width < 620px) and (height < 760px) {
+  .hero .lead {grid-template-rows: auto minmax(86px, 1fr); padding-block: 10px; gap: 10px}
+  .hero .portrait {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; aspect-ratio: auto; max-height: 115px;
+  }
+  .hero .portrait::before {display: none}
+  .hero .photo {position: relative; flex: none; height: 100%; max-height: 22vw}
+  .hero .portrait figcaption {
+    position: static; transform: none; padding: 8px; gap: 5px; line-height: 1.25;
+  }
+  .hero .portrait strong {font-size: 14px}
+  .hero .portrait small {font-size: 12px}
+  .hero .portrait .medallion {height: 29px; width: 29px}
+}
+@media screen and (width < 620px) and (height <= 680px) {
+  .hero .copy h1 {font-size: 27px}
+  .hero .copy p {font-size: 14px; line-height: 1.28; margin-top: 6px}
+  .hero .copy .actions {margin-top: 7px}
+  .hero .copy .btn {padding-block: 10px}
+}
+@media screen and (width < 620px) and (height <= 610px) {
+  .hero .copy {display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center}
+  .hero .copy h1 {font-size: 20px; text-align: left}
+  .hero .credentials {grid-area: 1 / 2; margin-top: 0; gap: 5px}
+  .hero .credentials a {width: min(16vw, 78px)}
+  .hero .copy p, .hero .copy .actions {grid-column: 1 / -1}
+}
+/* Keep the portrait next to the copy in narrow, zoomed landscape windows. */
+@media screen and (620px <= width <= 840px) and (height <= 520px) {
+  .hero .lead {
+    width: calc(100% - 82px); max-width: none; margin-left: 16px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 36%; gap: 2%;
+    min-height: var(--room); padding-block: 6px;
+  }
+  .hero .copy {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 6px; align-items: center;
+    text-align: left;
+  }
+  .hero .copy h1 {font-size: clamp(22px, 3.5vw, 29px); text-wrap: wrap; hyphens: manual}
+  .hero .copy .credentials {grid-area: 1 / 2; gap: 6px; margin: 0}
+  .hero .credentials a {width: 10vw; border-radius: 7px}
+  .hero .credentials .icon {width: 10px; height: 10px; bottom: 2px; right: 2px}
+  .hero .copy p, .hero .copy .actions {grid-column: 1 / -1; margin: clamp(4px, 5dvh - 10px, 10px) 0 0}
+  .hero .copy p {font-size: clamp(13px, 4.4dvh, 15px); line-height: 1.25; text-wrap: pretty}
+  .hero .copy .authorisation {font-size: clamp(13px, 4dvh, 14px)}
+  .hero .copy .actions {gap: 10px; justify-content: start}
+  .hero .copy .btn, .hero .watch {font-size: 13px; gap: 4px}
+  .hero .copy .btn {padding: 8px 10px}
+  .hero .watch b::first-letter {text-transform: uppercase}
+  .hero .watch i {display: none}
+  .hero .portrait {margin: 0; width: min(100%, var(--room) - 16px); justify-self: center}
+  .hero .photo {aspect-ratio: 1}
+  .hero .portrait figcaption {
+    left: 50%; bottom: 2%; transform: translateX(-50%); width: max-content; max-width: 110%;
+    padding: 7px; gap: 5px; border-radius: 12px; line-height: 1.2;
+  }
+  .hero .portrait strong {font-size: 14px}
+  .hero .portrait small {font-size: 12px}
+  .hero .portrait .medallion {width: 30px; height: 30px}
+}
+@media screen and (620px <= width <= 760px) and (height <= 520px) and (not (pointer: fine)) {
+  .hero .lead {width: calc(100% - 32px)}
+  .hero {--notice: calc(73px + env(safe-area-inset-bottom))}
+}
+
+/* A stacked privacy notice can take up to four lines on small phones. */
+@media screen and (width < 620px) and (520px < height <= 830px) {
+  body:has(#cookie-banner:not([hidden])) .hero {
+    --notice: calc(205px + env(safe-area-inset-bottom));
+    & .lead {width: calc(100% - 24px); padding-block: 8px 18px; gap: 9px}
+    & .copy h1 {font-size: clamp(20px, 9dvh - 40px, 32px)}
+    & .copy p {font-size: clamp(13px, 2dvh, 14px); line-height: 1.25; margin-top: 5px}
+    & .copy .actions, & .credentials {margin-top: 6px}
+    & .credentials a {width: min(22vw, 11dvh)}
+  }
+}
+@media screen and (width < 620px) and (520px < height <= 610px) {
+  body:has(#cookie-banner:not([hidden])) .hero {
+    & .lead {width: calc(100% - 18px); grid-template-rows: auto minmax(68px, 1fr); padding-block: 5px; gap: 5px}
+    & .copy h1 {font-size: 18px}
+    & .copy p {margin-top: 3px; text-wrap: wrap; line-height: 1.2; max-width: none}
+    & .copy .actions {margin-top: 4px}
+    & .copy .btn, & .copy .watch {min-height: 38px; padding-block: 4px}
+    & .credentials {margin: 0}
+    & .credentials a {width: 16vw}
+    & .portrait figcaption {padding: 5px}
+    & .portrait strong {font-size: 13px}
+  }
 }
