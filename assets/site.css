@@ -460,3 +460,69 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
 }
 @media (max-height: 520px) {#cookie-banner {position: static}}
 @media (forced-colors: active) {.cookie-choice input {appearance: auto} .cookie-choice input::before {display: none}}
+
+/* On short windows, fit the two columns below the header. Keep the
+   original sizes as upper limits and let enlarged text flow normally. */
+@media screen and (width > 760px) and (height < 910px) {
+  .hero {
+    --header: 88px;
+    --room: calc(100svh - var(--header) - var(--notice, 0px));
+    --gutter: clamp(10px, (var(--room) - 420px) / 4, clamp(42px, 4.1vw, 64px));
+    --frame: max(238px, var(--room) - 2 * var(--gutter));
+    --space: clamp(7px, var(--frame) * .1 - 32.5px, 20px);
+  }
+  .hero .lead {padding-block: var(--gutter)}
+  /* Maintain the .91 portrait ratio and the existing 7% / 3% offset. */
+  .hero .portrait {
+    --inset: max(0px, 45% - var(--frame) * .455);
+    margin-inline: calc(7% + var(--inset)) calc(3% + var(--inset));
+  }
+  .hero h1 {font-size: min(var(--heading, clamp(48px, 4.85vw, 70px)), var(--frame) * .128)}
+  .hero .copy p {
+    font-size: clamp(var(--intro-min, 15px), var(--frame) * .036, var(--intro, clamp(17px, 1.36vw, 20px)));
+    margin-top: min(var(--intro-gap, 20px), var(--space));
+  }
+  .hero .copy .authorisation {
+    font-size: clamp(14px, var(--frame) * .032, var(--note, clamp(15px, 1.14vw, 17px)));
+    margin-top: min(var(--note-gap, 14px), var(--space) * .7);
+  }
+  .hero .credentials {margin-top: calc(var(--space) * .8)}
+  .hero .credentials a {width: min(clamp(132px, 11.6vw, 170px), var(--frame) * .31)}
+  .hero .copy .actions {margin-top: calc(var(--space) * 1.2)}
+  .hero .copy .btn {padding-block: clamp(11px, var(--frame) * .034, var(--btn-pad, 17px))}
+}
+@media screen and (760px < width <= 1130px) {
+  .hero {--header: 78px; --btn-pad: 15px; --heading: min(4.85vw, max(26px, var(--frame) * .25 - 54px))}
+}
+@media screen and (760px < width <= 1000px) {
+  .hero {--heading: min(5.05vw, max(26px, var(--frame) * .25 - 54px)); --intro: 16px; --note: 14px; --intro-gap: 16px; --note-gap: 12px}
+}
+/* The consent notice is sticky only above 520px. */
+@media screen and (width > 760px) and (height > 520px) {
+  body:has(#cookie-banner:not([hidden])) .hero {
+    --notice: calc(var(--banner-height, 145px) + max(0px, env(safe-area-inset-bottom) - 14px));
+  }
+}
+@media screen and (760px < width <= 840px) {
+  .hero {--banner-height: 184px}
+}
+@media screen and (width > 760px) and (height < 610px),
+       screen and (760px < width <= 840px) and (height < 660px) {
+  .hero {--intro-min: clamp(14px, var(--frame) * .041, 15px)}
+  .hero .copy p, .hero .copy .authorisation {line-height: 1.32}
+  .hero .portrait figcaption {padding: 10px 12px; gap: 8px; width: max-content; max-width: 116%}
+  .hero .portrait strong {font-size: 16px}
+  .hero .portrait small {font-size: 13px}
+  .hero .portrait .medallion {width: 38px; height: 38px}
+}
+/* With a stacked consent notice on a shallow landscape window, share
+   the first row between the heading and the two certificate links. */
+@media screen and (760px < width <= 840px) and (520px < height < 575px) {
+  body:has(#cookie-banner:not([hidden])) .hero .lead {grid-template-columns: 1fr 260px}
+  body:has(#cookie-banner:not([hidden])) .hero .copy {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px;
+  }
+  body:has(#cookie-banner:not([hidden])) .hero .credentials {grid-area: 1 / 2; margin-top: 0; gap: 8px}
+  body:has(#cookie-banner:not([hidden])) .hero .credentials a {width: 76px}
+  body:has(#cookie-banner:not([hidden])) .hero .copy :is(p, .actions) {grid-column: 1 / -1}
+}
