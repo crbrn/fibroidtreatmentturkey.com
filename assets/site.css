@@ -113,6 +113,8 @@ header {background: white; position: sticky; top: 0; z-index: 5; box-shadow: 0 1
 .guide a:hover .i-arrow-down {transform: translateY(4px)}
 
 /* Patient guide */
+.guide a, .guide a span {min-width: 0}
+.guide a span {hyphens: auto; overflow-wrap: anywhere}
 .tint {background: var(--mist)}
 .section-intro, .pair, .columns {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap); align-items: center}
 .section-intro {align-items: end}
@@ -485,7 +487,7 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero {
     --gutter: clamp(10px, (var(--room) - 420px) / 4, clamp(42px, 4.1vw, 64px));
     --frame: max(238px, var(--room) - 2 * var(--gutter));
-    --space: clamp(7px, var(--frame) * .1 - 32.5px, 20px);
+    --space: clamp(4px, var(--frame) * .1 - 32.5px, 20px);
   }
   .hero .lead {padding-block: var(--gutter)}
   /* Maintain the .91 portrait ratio and the existing 7% / 3% offset. */
@@ -525,7 +527,7 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
 @media screen and (width > 760px) and (height < 610px),
        screen and (760px < width <= 840px) and (height < 660px) {
   .hero {--intro-min: clamp(14px, var(--frame) * .041, 15px)}
-  .hero .copy p, .hero .copy .authorisation {line-height: 1.32}
+  .hero .copy p, .hero .copy .authorisation {line-height: 1.32; text-wrap: wrap}
   .hero .portrait figcaption {padding: 10px 12px; gap: 8px; width: max-content; max-width: 116%}
   .hero .portrait strong {font-size: 16px}
   .hero .portrait small {font-size: 13px}
@@ -560,7 +562,10 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero .portrait figcaption {max-width: calc(100vw - 2 * var(--pad))}
 }
 @media screen and (width <= 760px) and (height > 520px) {
-  body:has(#cookie-banner:not([hidden])) .hero {--notice: calc(184px + env(safe-area-inset-bottom))}
+  body:has(#cookie-banner:not([hidden])) .hero {--notice: calc(var(--phone-notice, 184px) + env(safe-area-inset-bottom))}
+}
+@media screen and (width < 390px) {
+  .hero {--phone-notice: 205px}
 }
 @media screen and (width <= 760px) and (520px < height <= 875px), screen and (width < 620px) and (height <= 520px) {
   .hero .copy h1 {font-size: clamp(30px, 5dvh, min(9.5vw, 42px))}
@@ -635,8 +640,15 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero {--notice: calc(73px + env(safe-area-inset-bottom))}
 }
 
+@media screen and (620px <= width <= 840px) and (height <= 300px) {
+  .hero .copy h1 {font-size: 20px}
+  .hero .copy p {line-height: 1.2; margin-top: 3px; text-wrap: wrap}
+  .hero .copy .actions {margin-top: 3px}
+}
+
 /* A stacked privacy notice can take up to four lines on small phones. */
-@media screen and (width < 620px) and (520px < height <= 830px) {
+@media screen and (width <= 760px) and (520px < height <= 830px),
+       screen and (width <= 760px) and (830px < height <= 965px) and ((width < 390px) or (height > 875px)) {
   body:has(#cookie-banner:not([hidden])) .hero {
     --notice: calc(205px + env(safe-area-inset-bottom));
     & .lead {width: calc(100% - 24px); padding-block: 8px 18px; gap: 9px}
