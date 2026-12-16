@@ -169,6 +169,9 @@ footer p a {text-decoration: underline; text-underline-offset: 4px}
 .films a {font-size: 18px; font-weight: 550; line-height: 1.35}
 .poster {display: block; position: relative; border-radius: 20px; overflow: hidden; margin-bottom: 15px; background: var(--ink)}
 .poster img {width: 100%; opacity: .89; transition: transform .3s}
+/* YouTube centres each Short in a landscape thumbnail. Keep the title clear. */
+.short .poster img {aspect-ratio: 400 / 712; object-fit: cover}
+.short .poster span {top: 12px; bottom: auto}
 .films a:hover img {transform: scale(1.035)}
 .poster span {position: absolute; bottom: 18px; left: 18px; height: 48px; width: 48px}
 dialog {border: 0; border-radius: 22px; padding: 0; color: var(--ink); width: min(90vw,920px,130dvh); max-height: 98dvh}
