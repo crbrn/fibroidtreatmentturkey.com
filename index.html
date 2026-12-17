@@ -3,6 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" href="./assets/site.css" as="style">
+  <link rel="preload" href="./assets/roboto.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Reserve the mobile header and consent space before the first paint.
+    const choiceKey = 'ftt-privacy-v1';
+    const choiceLifetime = 15 * 24 * 60 * 60 * 1000;
+    function validChoice(choice) {
+      if (typeof choice?.videos !== 'boolean' || !Number.isFinite(choice.time)) return false;
+      const age = Date.now() - choice.time;
+      return age >= 0 && age < choiceLifetime;
+    }
+    document.documentElement.classList.add('js', 'needs-choice');
+    try {
+      if (validChoice(JSON.parse(localStorage.getItem(choiceKey)))) {
+        document.documentElement.classList.remove('needs-choice');
+      }
+    } catch {}
+  </script>
   <!-- Google Tag Manager. Activate the external script only after analytics consent. -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -252,7 +270,7 @@
           <p class="authorisation"><em>Authorised for International Health Tourism by the Ministry of Health of the Republic of Türkiye.</em></p>
           <div class="credentials">
             <a href="./assets/health-tourism-certificate.jpeg" aria-label="Enlarge – International Health Tourism Authorisation Certificate" aria-haspopup="dialog">
-              <img src="./assets/health-tourism-certificate.jpeg" width="827" height="607" alt="International Health Tourism Authorisation Certificate">
+              <img src="./assets/certificate-thumb.webp" width="256" height="188" alt="International Health Tourism Authorisation Certificate">
               <svg class="icon" aria-hidden="true"><use href="#icon-enlarge"/></svg>
             </a>
             <a href="./assets/heart-of-health.svg" aria-label="Enlarge – HealthTürkiye, Heart of Health" aria-haspopup="dialog">
@@ -266,7 +284,10 @@
           </div>
         </div>
         <figure class="portrait">
-          <div class="photo"><img src="./assets/kumru-1080.webp" srcset="./assets/kumru-600.webp 600w, ./assets/kumru-1080.webp 1080w" sizes="(max-width: 760px) 88vw, 40vw" fetchpriority="high" width="1080" height="1296" alt="Prof. Dr. Selahattin Kumru"></div>
+          <picture class="photo">
+            <source media="(max-width: 760px)" srcset="./assets/kumru-256.webp 256w, ./assets/kumru-480.webp 480w, ./assets/kumru-600.webp 600w, ./assets/kumru-800.webp 800w, ./assets/kumru-1080.webp 1080w" sizes="(max-width: 619px) and (max-height: 759px) min(24vw, 124px), (max-height: 830px) 274px, min(83vw, 414px)">
+            <img src="./assets/kumru-1080.webp" srcset="./assets/kumru-600.webp 600w, ./assets/kumru-1080.webp 1080w" sizes="(max-width: 760px) 88vw, 40vw" fetchpriority="high" width="1080" height="1296" alt="Prof. Dr. Selahattin Kumru">
+          </picture>
           <figcaption><span class="medallion" aria-hidden="true"></span><div><strong>Prof. Dr. Selahattin Kumru</strong><small>Obstetrician &amp; Gynaecologist<br>Perinatologist</small></div></figcaption>
         </figure>
       </div>
@@ -342,7 +363,10 @@
 
     <section id="diagnosis" class="tint">
       <div class="wrap block pair">
-        <img class="scene" loading="lazy" src="./assets/ultrasound-1080.webp" srcset="./assets/ultrasound-600.webp 600w, ./assets/ultrasound-1080.webp 1080w" sizes="(max-width:760px) 90vw, 43vw" width="1080" height="931" alt="Prof. Kumru reviewing an ultrasound scan">
+        <picture>
+          <source media="(max-width: 760px)" srcset="./assets/ultrasound-600.webp 600w, ./assets/ultrasound-672.webp 672w, ./assets/ultrasound-1080.webp 1080w" sizes="auto, 89vw">
+          <img class="scene" loading="lazy" src="./assets/ultrasound-1080.webp" srcset="./assets/ultrasound-600.webp 600w, ./assets/ultrasound-1080.webp 1080w" sizes="(max-width:760px) 90vw, 43vw" width="1080" height="931" alt="Prof. Kumru reviewing an ultrasound scan">
+        </picture>
         <div>
           <span class="kicker">Diagnosis</span>
           <h2>Understanding your scan</h2>

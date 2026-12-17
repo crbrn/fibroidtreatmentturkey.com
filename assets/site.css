@@ -93,7 +93,7 @@ header {background: white; position: sticky; top: 0; z-index: 5; box-shadow: 0 1
 .watch span, .medallion, .poster span {display: grid; place-items: center; flex: none; border-radius: 50%; background: white; color: var(--blue)}
 .watch span {width: 47px; height: 47px; box-shadow: 0 4px 18px #174e891a}
 .portrait {position: relative; margin: 0 3% 0 7%}
-.photo {overflow: hidden; position: relative; border-radius: 50% 50% 7% 7% / 44% 44% 6% 6%; aspect-ratio: .91; box-shadow: 0 15px 50px #173d6410}
+.photo {display: block; overflow: hidden; position: relative; border-radius: 50% 50% 7% 7% / 44% 44% 6% 6%; aspect-ratio: .91; box-shadow: 0 15px 50px #173d6410}
 .photo img {transform: scale(1.06); transform-origin: 50% 25%; width: 100%; height: 100%; object-fit: cover; object-position: center top}
 .portrait::before {content: ""; position: absolute; inset: -3% -3.5% 3% 3.5%; border: 2px solid #fff; border-radius: 50% 50% 7% 7% / 44% 44% 6% 6%}
 .portrait figcaption {position: absolute; bottom: 7%; left: -12%; gap: 14px; background: white; border-radius: 18px; padding: 16px 23px 16px 16px; box-shadow: 0 14px 42px #0c356624; line-height: 1.38}
@@ -196,8 +196,8 @@ iframe {width: 100%; height: 100%; display: block; border: 0}
   .portrait figcaption {left: -8%; padding: 12px 16px}
 }
 @media (max-width: 1000px) {
-  header.interactive .menu {display: grid; place-items: center; height: 44px; width: 40px}
-  header.interactive:not(.open) #navigation, header:not(.open) .i-x, header.open .i-menu {display: none}
+  .js header .menu {display: grid; place-items: center; height: 44px; width: 40px}
+  .js header:not(.open) #navigation, header:not(.open) .i-x, header.open .i-menu {display: none}
   .bar {flex-wrap: wrap; gap: 0}
   #navigation {order: 3; width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 16px}
   #navigation a {border-top: 1px solid var(--rule); font-size: 17px}
@@ -254,7 +254,7 @@ body:has(dialog[open]) .quick-contact {visibility: hidden}
 @media screen and (max-width: 760px)
        and ((width < 620px) or (height > 520px) or (not (pointer: fine))) {
   html {scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom))}
-  #cookie-banner[hidden] + .quick-contact {
+  html:not(.needs-choice) #cookie-banner[hidden] + .quick-contact {
     position: sticky; bottom: 0; z-index: 3;
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
     padding: 11px var(--pad) calc(11px + env(safe-area-inset-bottom));
@@ -520,7 +520,7 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
 }
 /* The consent notice is sticky only above 520px. */
 @media screen and (width > 760px) and (height > 520px) {
-  body:has(#cookie-banner:not([hidden])) .hero {
+  html.needs-choice .hero {
     --notice: calc(var(--banner-height, 145px) + max(0px, env(safe-area-inset-bottom) - 14px));
   }
 }
@@ -539,19 +539,22 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
 /* With a stacked consent notice on a shallow landscape window, share
    the first row between the heading and the two certificate links. */
 @media screen and (760px < width <= 840px) and (520px < height < 575px) {
-  body:has(#cookie-banner:not([hidden])) .hero .lead {grid-template-columns: 1fr 260px}
-  body:has(#cookie-banner:not([hidden])) .hero .copy {
+  html.needs-choice .hero .lead {grid-template-columns: 1fr 260px}
+  html.needs-choice .hero .copy {
     display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px;
   }
-  body:has(#cookie-banner:not([hidden])) .hero .credentials {grid-area: 1 / 2; margin-top: 0; gap: 8px}
-  body:has(#cookie-banner:not([hidden])) .hero .credentials a {width: 76px}
-  body:has(#cookie-banner:not([hidden])) .hero .copy :is(p, .actions) {grid-column: 1 / -1}
+  html.needs-choice .hero .credentials {grid-area: 1 / 2; margin-top: 0; gap: 8px}
+  html.needs-choice .hero .credentials a {width: 76px}
+  html.needs-choice .hero .copy :is(p, .actions) {grid-column: 1 / -1}
+}
+
+@media screen and (width <= 760px) and ((width < 620px) or (height > 520px)) {
+  .hero {--notice: calc(73px + env(safe-area-inset-bottom))}
 }
 
 /* On phones give the copy its natural height, then use the remaining
    space for the portrait. Keep a readable minimum at high text zoom. */
-@media screen and (width <= 760px) and ((width < 620px) or (height > 520px)) {
-  .hero {--notice: calc(73px + env(safe-area-inset-bottom))}
+@media screen and (width <= 760px) and ((width < 620px) or (height > 680px)) {
   .hero .lead {
     display: grid; grid-template-columns: 100%; grid-template-rows: auto minmax(160px, 1fr);
     height: var(--room); min-height: min-content;
@@ -565,10 +568,18 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero .portrait figcaption {max-width: calc(100vw - 2 * var(--pad))}
 }
 @media screen and (width <= 760px) and (height > 520px) {
-  body:has(#cookie-banner:not([hidden])) .hero {--notice: calc(var(--phone-notice, 184px) + env(safe-area-inset-bottom))}
+  /* Reserve the sticky bar once. The banner takes two lines of copy
+     on most phones and needs a third on narrower screens. */
+  #cookie-banner {padding-block: 8px max(8px, env(safe-area-inset-bottom)); line-height: 1.35}
+  .hero {min-height: var(--room)}
+  html.needs-choice .hero {
+    --banner-inset: max(0px, env(safe-area-inset-bottom) - 8px);
+    --notice: calc(var(--phone-notice, 170px) + var(--banner-inset));
+    min-height: calc(var(--hero-height) - 168px - var(--banner-inset));
+  }
 }
 @media screen and (width < 390px) {
-  .hero {--phone-notice: 205px}
+  .hero {--phone-notice: 190px}
 }
 @media screen and (width <= 760px) and (520px < height <= 875px), screen and (width < 620px) and (height <= 520px) {
   .hero .copy h1 {font-size: clamp(30px, 5dvh, min(9.5vw, 42px))}
@@ -606,7 +617,8 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero .copy p, .hero .copy .actions {grid-column: 1 / -1}
 }
 /* Keep the portrait next to the copy in narrow, zoomed landscape windows. */
-@media screen and (620px <= width <= 840px) and (height <= 520px) {
+@media screen and (620px <= width <= 840px) and (height <= 520px),
+       screen and (620px <= width <= 760px) and (520px < height <= 680px) {
   .hero .lead {
     width: calc(100% - 82px); max-width: none; margin-left: 16px;
     display: grid; grid-template-columns: minmax(0, 1fr) 36%; gap: 2%;
@@ -638,7 +650,7 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero .portrait small {font-size: 12px}
   .hero .portrait .medallion {width: 30px; height: 30px}
 }
-@media screen and (620px <= width <= 760px) and (height <= 520px) and (not (pointer: fine)) {
+@media screen and (620px <= width <= 760px) and (height <= 680px) and ((height > 520px) or (not (pointer: fine))) {
   .hero .lead {width: calc(100% - 32px)}
   .hero {--notice: calc(73px + env(safe-area-inset-bottom))}
 }
@@ -649,20 +661,21 @@ body:has(dialog[open]) #cookie-banner {visibility: hidden}
   .hero .copy .actions {margin-top: 3px}
 }
 
-/* A stacked privacy notice can take up to four lines on small phones. */
-@media screen and (width <= 760px) and (520px < height <= 830px),
-       screen and (width <= 760px) and (830px < height <= 965px) and ((width < 390px) or (height > 875px)) {
-  body:has(#cookie-banner:not([hidden])) .hero {
-    --notice: calc(205px + env(safe-area-inset-bottom));
-    & .lead {width: calc(100% - 24px); padding-block: 8px 18px; gap: 9px}
+/* Tighten the intro while consent is pending so the card stays below the face. */
+@media screen and (width <= 760px) and (520px < height <= 965px) and ((width < 620px) or (height > 680px)) {
+  html.needs-choice .hero {
+    & .lead {width: calc(100% - 24px); padding-block: 10px 24px; gap: 10px}
     & .copy h1 {font-size: clamp(20px, 9dvh - 40px, 32px)}
     & .copy p {font-size: clamp(13px, 2dvh, 14px); line-height: 1.25; margin-top: 5px}
     & .copy .actions, & .credentials {margin-top: 6px}
     & .credentials a {width: min(22vw, 11dvh)}
   }
 }
+@media screen and (width < 390px) and (760px <= height < 800px) {
+  html.needs-choice .hero .copy p {font-size: 13px}
+}
 @media screen and (width < 620px) and (520px < height <= 610px) {
-  body:has(#cookie-banner:not([hidden])) .hero {
+  html.needs-choice .hero {
     & .lead {width: calc(100% - 18px); grid-template-rows: auto minmax(68px, 1fr); padding-block: 5px; gap: 5px}
     & .copy h1 {font-size: 18px}
     & .copy p {margin-top: 3px; text-wrap: wrap; line-height: 1.2; max-width: none}

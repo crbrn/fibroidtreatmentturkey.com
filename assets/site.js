@@ -7,7 +7,6 @@ function setMenu(open) {
   header.classList.toggle('open', open);
 }
 
-header.classList.add('interactive');
 menu.addEventListener('click', () => {
   const open = !header.classList.contains('open');
   setMenu(open);
@@ -44,7 +43,9 @@ if (viewer?.showModal) {
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const image = link.querySelector('img').cloneNode();
+      const image = new Image();
+      image.alt = link.querySelector('img').alt;
+      image.src = link.href;
       viewer.setAttribute('aria-label', image.alt);
       viewer.append(image);
       viewer.showModal();
@@ -72,8 +73,6 @@ const settings = document.getElementById('cookie-settings');
 const permission = document.getElementById('video-permission');
 const videoSwitch = document.getElementById('allow-videos');
 const externalVideo = document.getElementById('external-video');
-const choiceKey = 'ftt-privacy-v1';
-const choiceLifetime = 15 * 24 * 60 * 60 * 1000;
 let temporaryChoice;
 let expiryTimer;
 
@@ -121,9 +120,7 @@ function readChoice() {
       return null;
     }
   }
-  if (typeof choice?.videos !== 'boolean' || !Number.isFinite(choice.time)) return null;
-  const age = Date.now() - choice.time;
-  if (age >= 0 && age < choiceLifetime) return choice;
+  if (validChoice(choice)) return choice;
   temporaryChoice = null;
   try { localStorage.removeItem(choiceKey); } catch {}
   return null;
@@ -132,6 +129,7 @@ function readChoice() {
 function refreshChoice() {
   const choice = readChoice();
   syncAnalytics(choice?.analytics === true);
+  document.documentElement.classList.toggle('needs-choice', !choice);
   banner.hidden = Boolean(choice);
   clearTimeout(expiryTimer);
   if (choice) expiryTimer = setTimeout(refreshChoice, choice.time + choiceLifetime - Date.now() + 1);
