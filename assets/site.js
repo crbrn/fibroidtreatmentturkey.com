@@ -83,15 +83,6 @@ const preview = localFile || isLoopback;
 let analyticsEnabled = false;
 let tagLoaded = false;
 
-window.dataLayer = window.dataLayer || [];
-function gtag() { window.dataLayer.push(arguments); }
-gtag('consent', 'default', {
-  analytics_storage: 'denied',
-  ad_storage: 'denied',
-  ad_user_data: 'denied',
-  ad_personalization: 'denied'
-});
-
 function syncAnalytics(allowed) {
   if (preview || allowed === analyticsEnabled) return;
   analyticsEnabled = allowed;
@@ -110,12 +101,9 @@ function syncAnalytics(allowed) {
   }
   if (tagLoaded) return;
   tagLoaded = true;
-  gtag('js', new Date());
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-  const tag = document.createElement('script');
-  tag.async = true;
-  tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PJFNLN3R';
-  document.head.append(tag);
+  const loader = document.getElementById('gtm-loader');
+  document.head.append(document.importNode(loader.content, true));
 }
 
 function reflectChoice() {
