@@ -1,4 +1,5 @@
+# All crawlers, including search engines and AI crawlers, may crawl every path.
 User-agent: *
 Allow: /
 
-Sitemap: https://fibroidtreatmentturkey.com/sitemap.xml
+Sitemap: https://www.fibroidtreatmentturkey.com/sitemap.xml

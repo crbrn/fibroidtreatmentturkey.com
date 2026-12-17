@@ -1,6 +1,6 @@
 # Fibroid Treatment Turkey
 
-A bilingual patient guide for [fibroidtreatmentturkey.com](https://fibroidtreatmentturkey.com/). English is served at `/` and German at `/de/`. Each language uses a single static HTML page with shared assets.
+A bilingual patient guide for [fibroidtreatmentturkey.com](https://www.fibroidtreatmentturkey.com/). English is served at `/` and German at `/de/`. Each language uses a single static HTML page with shared assets.
 
 ## Local preview
 
@@ -31,4 +31,10 @@ The browser and server select Enterprise together. Incomplete Enterprise configu
 
 ## Analytics and sharing
 
-The shared script loads GTM-PJFNLN3R only after the visitor allows analytics. Video consent is separate. Do not collect form contents through Tag Manager. Social previews use the public Vercel image URL so the image remains accessible while custom DNS is pending.
+The shared script loads GTM-PJFNLN3R only after the visitor allows analytics. Video consent is separate. Do not collect form contents through Tag Manager. Social previews use the image on the canonical www domain.
+
+## Search and AI crawlers
+
+The apex domain redirects to https://www.fibroidtreatmentturkey.com/. Keep canonical URLs, language alternates, structured data, social images, sitemap.xml and llms.txt on that host. The single wildcard group in robots.txt allows all crawlers, including those used for AI search and training. The llms.txt file is a guide to the public sections, not an access control mechanism.
+
+When replacing videos, update the VideoObject metadata in both HTML files to match the visible cards, including the thumbnails, upload dates and durations.
